@@ -5,7 +5,10 @@ export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Contact — WriteStyle AI" },
-      { name: "description", content: "Contact for WriteStyle AI, the handwriting-style document formatter." },
+      {
+        name: "description",
+        content: "Contact for WriteStyle AI, the handwriting-style document formatter.",
+      },
       { property: "og:title", content: "Contact — WriteStyle AI" },
       { property: "og:description", content: "Contact for WriteStyle AI." },
       { property: "og:type", content: "website" },
@@ -14,7 +17,10 @@ export const Route = createFileRoute("/contact")({
   }),
   component: () => (
     <InfoPage title="Contact">
-      <p>Questions or feedback? Email us at hello@writestyle.example — we usually reply within two working days.</p>
+      <p>
+        Questions or feedback? Email us at hello@writestyle.example — we usually reply within two
+        working days.
+      </p>
     </InfoPage>
   ),
 });

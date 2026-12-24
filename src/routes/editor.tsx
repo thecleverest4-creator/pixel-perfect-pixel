@@ -151,7 +151,7 @@ function Editor() {
 
   return (
     <div className="flex min-h-screen flex-col bg-desk lg:h-screen">
-      <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4">
+      <header className="flex h-16 shrink-0 animate-fade-up items-center justify-between gap-2 border-b border-border bg-background/90 px-4 backdrop-blur">
         <Logo />
         <div className="flex items-center gap-2">
           <Button
@@ -174,7 +174,12 @@ function Editor() {
             {busy === "jpg" ? <Loader2 className="animate-spin" /> : <ImageIcon />}{" "}
             <span className="hidden sm:inline">JPG</span>
           </Button>
-          <Button size="sm" onClick={() => download("pdf")} disabled={!!busy}>
+          <Button
+            size="sm"
+            className="btn-shine transition hover:scale-[1.03]"
+            onClick={() => download("pdf")}
+            disabled={!!busy}
+          >
             {busy === "pdf" ? <Loader2 className="animate-spin" /> : <Download />} PDF
           </Button>
         </div>
@@ -714,7 +719,7 @@ function PageCanvas({
     <canvas
       ref={ref}
       aria-label={`Page ${n} of ${total}`}
-      className="max-w-none bg-card shadow-page"
+      className="max-w-none animate-fade-up bg-card shadow-page"
       style={{ width, aspectRatio: "210 / 297" }}
     />
   );

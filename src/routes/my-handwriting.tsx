@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Camera, Download, Loader2, Trash2, Wand2 } from "lucide-react";
 import { toast } from "sonner";
-import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { Reveal, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { Button } from "@/components/ui/button";
 import {
   clearHand,
@@ -200,7 +200,9 @@ function MyHandwriting() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 px-4 py-12">
         <div>
-          <h1 className="text-3xl font-bold sm:text-4xl">Use your own handwriting</h1>
+          <h1 className="animate-fade-up text-3xl font-bold sm:text-4xl">
+            Use your <span className="text-brand">own handwriting</span>
+          </h1>
           <p className="mt-3 text-muted-foreground">
             Write the alphabet once on our sample sheet, take a photo, and every assignment can be
             written in your own hand. Everything stays on your device — the photo is never uploaded.
@@ -329,7 +331,11 @@ function MyHandwriting() {
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-6 shadow-soft">
+    <Reveal
+      as="section"
+      delay={n * 80}
+      className="rounded-2xl border border-border bg-card p-6 shadow-soft"
+    >
       <h2 className="flex items-center gap-3 text-lg font-semibold">
         <span className="grid size-8 place-items-center rounded-full bg-primary text-sm text-primary-foreground">
           {n}
@@ -337,6 +343,6 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
         {title}
       </h2>
       <div className="mt-3">{children}</div>
-    </section>
+    </Reveal>
   );
 }
