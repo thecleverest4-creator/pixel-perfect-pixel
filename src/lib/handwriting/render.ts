@@ -140,13 +140,13 @@ export function renderPage(
     words.forEach((part, wi) => {
       if (!part) return;
       if (/^\s+$/.test(part)) {
-        x += ctx.measureText(part).width * (0.9 + hash(l.row, 10 + wi) * 0.3);
+        x += (ctx.measureText(part).width / pxPerMm) * (0.9 + hash(l.row, 10 + wi) * 0.3);
         return;
       }
       const dx = (hash(l.row, 40 + wi) - 0.5) * 0.35; // mm
       const dy = (hash(l.row, 80 + wi) - 0.5) * 0.25; // mm
       ctx.fillText(part, m(x + dx), m(dy));
-      x += ctx.measureText(part).width;
+      x += ctx.measureText(part).width / pxPerMm;
     });
     ctx.restore();
   }
