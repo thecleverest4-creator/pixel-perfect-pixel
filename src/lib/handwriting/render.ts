@@ -50,6 +50,21 @@ export async function ensureFont(id: FontId) {
   }
 }
 
+// Deterministic pseudo-random value in [0, 1) so the live preview and the PDF match.
+function hash(a: number, b: number) {
+  let h = (a * 374761393 + b * 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+// Slightly vary the ink lightness per line, as a real pen does.
+function inkVariant(hex: string, r: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const k = 0.94 + r * 0.12;
+  const ch = (v: number) => Math.min(255, Math.round(v * k));
+  return `rgb(${ch((n >> 16) & 255)}, ${ch((n >> 8) & 255)}, ${ch(n & 255)})`;
+}
+
 function fontPx(s: DocSettings, kind: LineKind, pxPerMm: number) {
   const f = fontOf(s.font);
   const mm = s.fontSize * PT_TO_MM * f.sizeAdjust * (kind === "heading" ? HEADING_SCALE : 1);
@@ -108,13 +123,32 @@ export function renderPage(
   }
 
   const ink = INKS.find((i) => i.id === s.ink)?.color ?? "#000";
-  ctx.fillStyle = ink;
   ctx.textBaseline = "alphabetic";
   for (const l of lines) {
     if (l.kind === "blank") continue;
     ctx.font = fontPx(s, l.kind, pxPerMm);
-    const baseline = s.margin + rh * (l.row + 1) - rh * 0.12;
-    ctx.fillText(l.text, m(l.x), m(baseline));
+    ctx.fillStyle = inkVariant(ink, hash(l.row, 7));
+    // Natural hand: each line sits a little off the ruling and leans slightly.
+    const baseline = s.margin + rh * (l.row + 1) - rh * 0.12 + (hash(l.row, 1) - 0.5) * rh * 0.12;
+    const tilt = (hash(l.row, 2) - 0.5) * 0.012; // radians, about ±0.35°
+    ctx.save();
+    ctx.translate(m(l.x), m(baseline));
+    ctx.rotate(tilt);
+    // Words drift a little left/right and vary in spacing, like real handwriting.
+    let x = 0;
+    const words = l.text.split(/(\s+)/);
+    words.forEach((part, wi) => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) {
+        x += ctx.measureText(part).width * (0.9 + hash(l.row, 10 + wi) * 0.3);
+        return;
+      }
+      const dx = (hash(l.row, 40 + wi) - 0.5) * 0.35; // mm
+      const dy = (hash(l.row, 80 + wi) - 0.5) * 0.25; // mm
+      ctx.fillText(part, m(x + dx), m(dy));
+      x += ctx.measureText(part).width;
+    });
+    ctx.restore();
   }
 
   ctx.fillStyle = "#8a93a6";
